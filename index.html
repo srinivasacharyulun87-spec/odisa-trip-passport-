@@ -499,8 +499,18 @@ const travelDocuments = [
   box.append(closeBtn, img, cap); document.body.appendChild(box);
   let opener = null;
 
-  function openBox(d, from) {
-  window.open(d.image, "_blank", "noopener,noreferrer");
+ function openBox(d, from) {
+  if (!d.image) return;
+
+  const fileId = d.image.match(/\/d\/([^/]+)/)?.[1];
+
+  if (fileId) {
+    window.open(
+      `https://drive.google.com/uc?export=view&id=${fileId}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  }
 }
     cap.textContent = d.title + ' · ' + d.documentNo;
     img.alt = d.title + ' ' + d.documentNo;
