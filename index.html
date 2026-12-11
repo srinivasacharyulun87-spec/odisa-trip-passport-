@@ -460,5 +460,97 @@ $('openSecret').addEventListener('click', function(){
   if(open){ this.style.display = 'none'; setTimeout(() => box.scrollIntoView({behavior:'smooth', block:'center'}), 250); }
 });
 </script>
+  <script>
+/* ==========================================================================
+   ★ TRAVEL DOCUMENTS — EDIT HERE ★
+   To add a ticket, replace image:"" with your image file name or link.
+   ========================================================================== */
+const travelDocuments = [
+  {
+    title: "DEPARTURE TICKET",
+    route: "VIZAG → ODISHA",
+    date: "19 JANUARY 2027",
+    service: "AMRIT BHARAT",
+    documentNo: "OD-2027-001",
+    image: ""
+  },
+  {
+    title: "RETURN TICKET",
+    route: "ODISHA → VIZAG",
+    date: "21 JANUARY 2027",
+    service: "RETURN JOURNEY",
+    documentNo: "OD-2027-002",
+    image: ""
+  }
+];
+/* ============================ END OF EDIT AREA ============================ */
+
+(function () {
+  const list = document.getElementById('tdList');
+  if (!list) return;
+  const make = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const ARROW = '<svg viewBox="0 0 34 12" aria-hidden="true"><path d="M1 6H31M25 1L32 6L25 11" fill="none" stroke="#f5b64c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* full-screen lightbox */
+  const box = make('div', 'td-box');
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Ticket viewer');
+  const closeBtn = make('button', 'td-close', '✕'); closeBtn.type = 'button'; closeBtn.setAttribute('aria-label', 'Close ticket');
+  const img = make('img'), cap = make('div', 'td-cap');
+  box.append(closeBtn, img, cap); document.body.appendChild(box);
+  let opener = null;
+
+  function openBox(d, from) {
+    cap.textContent = d.title + ' · ' + d.documentNo;
+    img.alt = d.title + ' ' + d.documentNo;
+    img.onerror = () => { cap.textContent = 'IMAGE NOT FOUND · CHECK THE LINK'; };
+    img.src = d.image.trim();
+    opener = from;
+    box.classList.add('show'); document.body.classList.add('td-lock'); closeBtn.focus();
+  }
+  function closeBox() {
+    box.classList.remove('show'); document.body.classList.remove('td-lock');
+    setTimeout(() => img.removeAttribute('src'), 350);
+    if (opener) opener.focus();
+  }
+  closeBtn.addEventListener('click', closeBox);
+  box.addEventListener('click', e => { if (e.target === box) closeBox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('show')) closeBox(); });
+
+  /* ticket cards */
+  travelDocuments.forEach(d => {
+    const has = typeof d.image === 'string' && d.image.trim() !== '';
+    const b = make('button', 'td-ticket reveal ' + (has ? 'open' : 'locked')); b.type = 'button';
+    b.setAttribute('aria-label', d.title + ', ' + d.route + ', ' + d.date + (has ? '. Tap to view ticket.' : '. Document locked.'));
+    if (!has) b.setAttribute('aria-disabled', 'true');
+
+    const face = make('div', 'td-face');
+    const main = make('div', 'td-main');
+    const top = make('div', 'td-top');
+    top.append(make('span', 'td-label', '🚆 ' + d.title), make('span', 'td-verified', '✓ VERIFIED'));
+
+    const route = make('div', 'td-route');
+    d.route.split('→').forEach((part, i) => {
+      if (i > 0) { const a = make('span'); a.innerHTML = ARROW; route.appendChild(a.firstChild); }
+      route.appendChild(make('span', '', part.trim()));
+    });
+    const meta = make('div', 'td-meta');
+    meta.append(make('span', '', d.date)); if (d.service) meta.append(make('span', '', d.service));
+    main.append(top, route, meta);
+
+    const stub = make('div', 'td-stub');
+    const no = make('div', 'td-no'); no.append(make('small', '', 'DOCUMENT NO'), make('b', '', d.documentNo));
+    const bar = make('div', 'td-barcode'); bar.setAttribute('aria-hidden', 'true');
+    stub.append(no, bar, make('span', 'td-state', has ? '🔓 VIEW TICKET' : '🔒 DOCUMENT LOCKED'));
+
+    face.append(make('div', 'td-scan'), main, stub);
+    b.appendChild(face);
+    b.addEventListener('click', () => {
+      if (has) { openBox(d, b); return; }
+      b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+    });
+    list.appendChild(b);
+  });
+})();
+</script>
 </body>
 </html>
