@@ -245,6 +245,25 @@ body.td-lock{overflow:hidden}
       <small>CLASSIFIED JOURNEY FILES · ACCESS LEVEL: FRIENDS ONLY</small>
       <h2 class="gold-text">TRAVEL DOCUMENTS</h2>
     </div>
+    <!-- ===== TRAVEL DOCUMENTS PASSWORD GATE (added) ===== -->
+    <div class="td-gate glass reveal" id="tdGate">
+      <div class="td-gate-form" id="tdGateForm">
+        <svg class="td-gate-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <h3 class="td-gate-title gold-text">CLASSIFIED DOCUMENTS</h3>
+        <p class="td-gate-sub">ACCESS CODE REQUIRED</p>
+        <form id="tdGateFormEl" autocomplete="off" novalidate>
+          <div class="td-field">
+            <input type="password" id="tdPass" placeholder="ENTER ACCESS CODE" aria-label="Access code" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <button type="button" class="td-eye" id="tdEye" aria-label="Show password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M3 3l18 18"/></svg>
+            </button>
+          </div>
+          <p class="td-msg" id="tdMsg" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="td-unlock">UNLOCK DOCUMENTS</button>
+        </form>
+      </div>
+      <div class="td-granted" id="tdGranted" hidden>✓ ACCESS GRANTED</div>
+    </div>
     <div class="td-list" id="tdList"></div>
   </section>
   <!-- ========== END TRAVEL DOCUMENTS ========== -->
