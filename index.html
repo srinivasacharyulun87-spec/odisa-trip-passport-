@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a1a">
+<title>Odisha Trip Passport</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Cinzel:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* =====================  DESIGN TOKENS  ===================== */
+:root{
+  --bg:#050a1a; --bg2:#0b1633; --ink:#f3e9d6; --muted:#a9b4d0;
+  --gold:#f5b64c; --gold-soft:#ffe2a8; --orange:#e8631f; --blue:#9fb4e8;
+  --glass:rgba(255,255,255,.06); --glass-line:rgba(245,182,76,.28);
+  --serif:'Cinzel',Georgia,serif; --sans:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:19px;line-height:1.35;letter-spacing:.4px;overflow-x:hidden;min-height:100vh;min-height:100dvh}
+body.locked{overflow:hidden}
+.bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(120% 60% at 50% 100%,rgba(232,99,31,.28),transparent 60%),
+  radial-gradient(90% 50% at 50% 0%,rgba(38,64,130,.45),transparent 70%),
+  linear-gradient(180deg,#040715,#0b1633 55%,#1a1530)}
+#mapLines{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:.5;pointer-events:none}
+#mapLines path{fill:none;stroke:var(--gold);stroke-width:1.2;stroke-dasharray:3 9;opacity:.35;animation:dash 40s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-600}}
+.grain{position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.gold-text{background:linear-gradient(180deg,#fff2c4,#f9bf55 50%,#d4682c);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* =====================  INTRO  ===================== */
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+  background:radial-gradient(100% 70% at 50% 110%,rgba(232,99,31,.35),transparent 60%),linear-gradient(180deg,#030612,#0a1430);
+  transition:opacity .9s ease,transform .9s ease,visibility .9s}
+#intro.gone{opacity:0;transform:scale(1.06);visibility:hidden;pointer-events:none}
+#particles{position:absolute;inset:0;width:100%;height:100%}
+.intro-inner{position:relative;z-index:1;max-width:520px;width:100%}
+.kicker{font-weight:600;font-size:15px;letter-spacing:.42em;color:var(--gold-soft);display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px}
+.kicker::before,.kicker::after{content:"";width:34px;height:1px;background:var(--gold)}
+.intro-title{font-family:var(--serif);font-weight:900;line-height:1.02;font-size:clamp(46px,15vw,84px);letter-spacing:.03em;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
+.intro-title span{display:block}
+.route{margin-top:26px;display:flex;align-items:center;justify-content:center;gap:14px;font-family:var(--serif);font-weight:700;font-size:clamp(18px,5.4vw,26px);letter-spacing:.16em}
+.arrow{width:46px;height:14px;flex:none}
+.dates{margin-top:12px;font-weight:600;font-size:clamp(18px,5vw,24px);letter-spacing:.3em;color:var(--gold-soft)}
+.cta{margin-top:46px;position:relative;display:inline-block;padding:18px 34px;min-height:56px;font-weight:700;font-size:19px;letter-spacing:.3em;color:#1a0f02;
+  background:linear-gradient(135deg,#ffe2a8,#f5b64c 55%,#e8841f);border-radius:4px;box-shadow:0 0 0 1px rgba(255,226,168,.6),0 10px 40px rgba(245,182,76,.35);
+  animation:pulse 2.6s ease-in-out infinite;transition:transform .2s}
+.cta:active{transform:scale(.97)}
+.cta::before,.cta::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--gold-soft)}
+.cta::before{top:-7px;left:-7px;border-right:0;border-bottom:0}
+.cta::after{bottom:-7px;right:-7px;border-left:0;border-top:0}
+@keyframes pulse{50%{box-shadow:0 0 0 1px rgba(255,226,168,.9),0 10px 56px rgba(245,182,76,.6)}}
+.hint{margin-top:22px;font-size:14px;letter-spacing:.3em;color:var(--muted);opacity:.8}
+
+/* =====================  MAIN  ===================== */
+#main{opacity:0;visibility:hidden;transition:opacity 1s ease .3s}
+#main.show{opacity:1;visibility:visible}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+section{padding:54px 0 12px}
+.sec-head{text-align:center;margin-bottom:26px}
+.sec-head small{display:block;font-weight:600;font-size:14px;letter-spacing:.42em;color:var(--blue);margin-bottom:10px}
+.sec-head h2{font-family:var(--serif);font-weight:900;font-size:clamp(28px,8.5vw,40px);letter-spacing:.06em}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+.glass{background:var(--glass);border:1px solid var(--glass-line);border-radius:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+
+/* passport */
+.pass{padding:26px 22px 24px;position:relative;overflow:hidden;margin-top:34px}
+.pass::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 100% 0%,rgba(245,182,76,.16),transparent 60%);pointer-events:none}
+.pass-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:16px;border-bottom:1px dashed var(--glass-line)}
+.pass-top h1{font-family:var(--serif);font-weight:900;font-size:clamp(24px,7.4vw,32px);letter-spacing:.1em}
+.pass-top small{display:block;font-size:12px;letter-spacing:.32em;color:var(--muted);margin-top:4px}
+.emblem{width:50px;height:50px;flex:none}
+.rows{margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.row:last-child{border-bottom:0}
+.row dt{font-weight:600;font-size:14px;letter-spacing:.3em;color:var(--blue);flex:none}
+.row dd{font-weight:600;font-size:21px;letter-spacing:.1em;text-align:right;color:var(--ink)}
+.status{margin-top:18px;display:flex;align-items:center;justify-content:center;gap:12px;padding:15px;border:2px solid #5fd49a;border-radius:8px;color:#8ff0bd;font-weight:700;font-size:19px;letter-spacing:.3em;transform:rotate(-2deg);opacity:0}
+.pass.in .status{animation:stamp .7s cubic-bezier(.2,1.6,.4,1) .7s forwards}
+@keyframes stamp{from{opacity:0;transform:rotate(-2deg) scale(2.2)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+.mrz{margin-top:18px;font-family:'Courier New',monospace;font-size:11px;letter-spacing:.12em;color:rgba(169,180,208,.55);overflow:hidden;white-space:nowrap}
+
+/* destinations */
+.cards{display:grid;gap:18px}
+.card{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--glass-line);min-height:210px;display:flex;align-items:flex-end;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.card .art{position:absolute;inset:0;width:100%;height:100%}
+.card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,6,18,.1) 25%,rgba(3,6,18,.88))}
+.card .txt{position:relative;padding:18px 20px 20px;width:100%}
+.card .num{font-weight:700;font-size:14px;letter-spacing:.34em;color:var(--gold)}
+.card h3{font-family:var(--serif);font-weight:700;font-size:clamp(20px,6vw,25px);letter-spacing:.07em;margin-top:6px}
+.card p{margin-top:6px;color:#dcd5c6;font-size:18px}
+.card .day{position:absolute;top:14px;right:14px;z-index:2;font-weight:600;font-size:12px;letter-spacing:.26em;padding:6px 10px;border-radius:99px;background:rgba(5,10,26,.55);border:1px solid var(--glass-line);color:var(--gold-soft);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card .sun{animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.card .wv{animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:translateX(-14px)}}
+
+/* secret */
+.secret{text-align:center}
+.lock-btn{display:inline-flex;align-items:center;gap:12px;padding:17px 30px;min-height:56px;font-weight:700;font-size:18px;letter-spacing:.3em;border:1px solid var(--gold);border-radius:4px;color:var(--gold-soft);background:rgba(245,182,76,.08);transition:all .3s}
+.lock-btn:hover,.lock-btn:active{background:rgba(245,182,76,.2)}
+.lock-btn svg{width:20px;height:20px}
+.secret-box{max-height:0;overflow:hidden;opacity:0;transition:max-height 1.2s ease,opacity 1s ease}
+.secret-box.open{max-height:700px;opacity:1}
+.secret-inner{padding:40px 22px;margin-top:28px;position:relative;overflow:hidden}
+.secret-inner::before{content:"CLASSIFIED";position:absolute;top:12px;right:-30px;transform:rotate(35deg);font-weight:700;font-size:12px;letter-spacing:.3em;padding:3px 40px;color:#1a0f02;background:var(--gold);opacity:.9}
+.big{font-family:var(--serif);font-weight:900;font-size:clamp(28px,9vw,44px);line-height:1.22;letter-spacing:.05em}
+.big span{display:block;opacity:0;transform:translateY(16px)}
+.secret-box.open .big span{animation:rise .9s ease forwards}
+.secret-box.open .big span:nth-child(2){animation-delay:.6s}
+.secret-box.open .big span:nth-child(3){animation-delay:1.2s}
+.quote{margin-top:30px;font-size:22px;font-style:italic;color:var(--gold-soft);opacity:0;line-height:1.5}
+.secret-box.open .quote{animation:rise 1s ease 2s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* vault */
+.vault{display:grid;gap:14px}
+.v-item{display:flex;align-items:center;gap:16px;padding:18px;min-height:84px;transition:transform .25s,border-color .25s}
+.v-item.live:active,.v-item.live:hover{transform:translateY(-2px);border-color:var(--gold)}
+.v-ico{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:rgba(245,182,76,.12);border:1px solid var(--glass-line);color:var(--gold)}
+.v-ico svg{width:24px;height:24px}
+.v-body{flex:1;min-width:0}
+.v-body h3{font-family:var(--serif);font-weight:700;font-size:17px;letter-spacing:.1em}
+.v-body p{font-size:16px;color:var(--muted);margin-top:2px}
+.v-tag{font-weight:700;font-size:12px;letter-spacing:.24em;padding:7px 10px;border-radius:6px;white-space:nowrap}
+.v-item.live .v-tag{background:var(--gold);color:#1a0f02}
+.v-item.empty{border-style:dashed;opacity:.8}
+.v-item.empty .v-tag{border:1px dashed var(--glass-line);color:var(--muted)}
+footer{padding:50px 0 60px;text-align:center;font-size:13px;letter-spacing:.34em;color:var(--muted)}
+footer b{display:block;font-family:var(--serif);font-size:15px;letter-spacing:.2em;color:var(--gold-soft);margin-bottom:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal,.big span,.quote,.status{opacity:1!important;transform:none!important}}
+</style>
+</head>
+
+<body class="locked">
+<div class="bg"></div>
+<svg id="mapLines" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M-10 120 C 120 60, 200 220, 410 150"/>
+  <path d="M-10 420 C 140 360, 180 560, 410 480"/>
+  <path d="M-10 700 C 100 640, 260 780, 410 690"/>
+  <path d="M60 -10 C 30 200, 160 360, 90 810" />
+</svg>
+<div class="grain"></div>
+
+<!-- ========== INTRO ========== -->
+<div id="intro">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="intro-inner">
+    <div class="kicker" id="tKicker"></div>
+    <h1 class="intro-title gold-text" id="tTitle"></h1>
+    <div class="route gold-text-wrap">
+      <span id="tFrom"></span>
+      <svg class="arrow" viewBox="0 0 46 14" aria-hidden="true"><path d="M1 7H43M36 1L44 7L36 13" fill="none" stroke="#f5b64c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="tTo"></span>
+    </div>
+    <div class="dates" id="tDates"></div>
+    <button class="cta" id="unlock" type="button"></button>
+    <div class="hint" id="tHint"></div>
+  </div>
+</div>
+
+<!-- ========== MAIN ========== -->
+<main id="main">
+<div class="wrap">
+
+  <!-- passport -->
+  <section style="padding-top:40px">
+    <article class="glass pass reveal" id="pass">
+      <div class="pass-top">
+        <div><h1 class="gold-text" id="pTitle"></h1><small id="pSub"></small></div>
+        <svg class="emblem" viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22" fill="none" stroke="#f5b64c" stroke-width="1.5"/><circle cx="25" cy="25" r="5" fill="#f5b64c"/><path d="M25 3V47M3 25H47M9.5 9.5L40.5 40.5M40.5 9.5L9.5 40.5" stroke="#f5b64c" stroke-width="1.4"/></svg>
+      </div>
+      <dl class="rows" id="rows"></dl>
+      <div class="status" id="pStatus"></div>
+      <div class="mrz" id="pMrz" aria-hidden="true"></div>
+    </article>
+  </section>
+
+  <!-- destinations -->
+  <section>
+    <div class="sec-head reveal"><small id="dSmall"></small><h2 class="gold-text" id="dTitle"></h2></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- secret -->
+  <section class="secret">
+    <div class="sec-head reveal"><small id="sSmall"></small><h2 class="gold-text" id="sTitle"></h2></div>
+    <button class="lock-btn reveal" id="openSecret" type="button" aria-expanded="false" aria-controls="secretBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <span id="secretLabel"></span>
+    </button>
+    <div class="secret-box" id="secretBox" aria-live="polite">
+      <div class="glass secret-inner">
+        <div class="big gold-text" id="bigLines"></div>
+        <p class="quote" id="quote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- memory vault -->
+  <section>
+    <div class="sec-head reveal"><small id="mSmall"></small><h2 class="gold-text" id="mTitle"></h2></div>
+    <div class="vault" id="vault"></div>
+  </section>
+
+  <footer class="reveal"><b id="fTitle"></b><span id="fLine"></span></footer>
+</div>
+</main>
+
+<script>
+/* ==========================================================================
+   ★ EDIT HERE ★  — everything you need to change lives in this CONFIG block.
+   Change any text between the quotes. Don't touch the quote marks or commas.
+   ========================================================================== */
+const CONFIG = {
+
+  /* ---------- OPENING SCREEN ---------- */
+  intro: {
+    kicker:  "CLASSIFIED TRAVEL FILE",
+    title:   ["ODISHA", "TRIP", "PASSPORT"],   // one entry per line
+    from:    "VIZAG",
+    to:      "ODISHA",
+    dates:   "19 — 21 JANUARY",
+    button:  "UNLOCK PASSPORT",
+    hint:    "AUTHORISED TRAVELLERS ONLY"
+  },
+
+  /* ---------- TRAVEL PASS ---------- */
+  pass: {
+    title:    "TRAVEL PASS",
+    subtitle: "ODISHA EXPEDITION · 2027",
+    rows: [                                   // label on the left, value on the right
+      ["PASSENGERS",  "09 FRIENDS"],
+      ["START",       "VIZAG"],
+      ["TRANSPORT",   "AMRIT BHARAT 🚆"],
+      ["DESTINATION", "PURI, ODISHA"],
+      ["JOURNEY",     "19 — 21 JANUARY"]
+    ],
+    status:   "JOURNEY CONFIRMED",
+    mrz:      "P<IND<<FRIENDS<<NINE<<<<<<VIZAG<PURI<<190121<<<<<<<<"
+  },
+
+  /* ---------- DESTINATIONS ---------- */
+  /* art options: "lingaraj" | "jagannath" | "beach" | "lake" | "konark" | "village" */
+  destinationsHeading: { small: "THE ROUTE", title: "DESTINATIONS" },
+  destinations: [
+    { no:"01", name:"LINGARAJ TEMPLE",         day:"20 JAN", art:"lingaraj",  note:"Ancient sandstone spires of Bhubaneswar" },
+    { no:"02", name:"PURI JAGANNATH TEMPLE",   day:"20 JAN", art:"jagannath", note:"The sacred heart of Puri" },
+    { no:"03", name:"SWARGADWAR BEACH",        day:"20 JAN", art:"beach",     note:"Golden sunset, endless waves" },
+    { no:"04", name:"CHILIKA LAKE",            day:"20 JAN", art:"lake",      note:"Still waters and drifting boats" },
+    { no:"05", name:"KONARK SUN TEMPLE",       day:"21 JAN", art:"konark",    note:"The stone chariot of the Sun God" },
+    { no:"06", name:"RAGHURAJPUR VILLAGE",     day:"21 JAN", art:"village",   note:"A village that paints its stories" }
+  ],
+
+  /* ---------- SECRET SECTION ---------- */
+  secret: {
+    small:  "RESTRICTED",
+    title:  "THE SECRET",
+    button: "OPEN SECRET",
+    lines:  ["9 FRIENDS.", "3 DAYS.", "ONE UNFORGETTABLE STORY."],
+    quote:  "Some journeys become memories.\nSome memories become stories."
+  },
+
+  /* ---------- MEMORY VAULT ----------
+     To activate a card, paste your Google Drive / Google Photos share link
+     between the quotes of "link". It must start with https://
+     Leave "link" empty ("") and the card shows as "COMING SOON".          */
+  vault: {
+    small: "AFTER THE JOURNEY",
+    title: "MEMORY VAULT",
+    items: [
+      { icon:"photo",  title:"TRIP PHOTOS",     desc:"Every frame from the road",  link:"" },
+      { icon:"video",  title:"VIDEOS",          desc:"Clips and cinematic reels",  link:"" },
+      { icon:"smile",  title:"FUNNY MOMENTS",   desc:"The ones we can't stop retelling", link:"" },
+      { icon:"group",  title:"GROUP PHOTO",     desc:"All nine, one frame",        link:"" },
+      { icon:"star",   title:"BEST MOMENTS",    desc:"The highlights reel",        link:"" }
+    ],
+    openLabel:  "OPEN",
+    emptyLabel: "COMING SOON"
+  },
+
+  /* ---------- FOOTER ---------- */
+  footer: { title: "ODISHA TRIP PASSPORT", line: "VIZAG → PURI · 19 — 21 JAN 2027" }
+};
+/* ============================ END OF EDIT AREA ============================ */
+
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- decorative art for destination cards (static, trusted SVG) ---------- */
+const SKY = (a,b,c) => `<defs><linearGradient id="g${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="400" height="240" fill="url(#g${a.slice(1)})"/>`;
+const SUN = (x,y,r) => `<g class="sun"><circle cx="${x}" cy="${y}" r="${r*2.6}" fill="#ffb35a" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffe49a"/></g>`;
+const SPIRE = (x,w,h,base,fill) => `<path d="M${x-w/2} ${base}V${base-h*.45}C${x-w/2} ${base-h*.75} ${x-w*.2} ${base-h*.9} ${x-w*.1} ${base-h}H${x+w*.1}C${x+w*.2} ${base-h*.9} ${x+w/2} ${base-h*.75} ${x+w/2} ${base-h*.45}V${base}Z" fill="${fill}"/><ellipse cx="${x}" cy="${base-h}" rx="${w*.26}" ry="5" fill="${fill}"/><rect x="${x-1.5}" y="${base-h-22}" width="3" height="18" fill="${fill}"/>`;
+const ART = {
+  lingaraj: () => SKY('#1b2a66','#c8603f','#f6a94e') + SUN(120,170,22) + SPIRE(240,90,150,200,'#1a1230') + `<rect x="170" y="165" width="60" height="40" fill="#1a1230"/><rect x="180" y="150" width="40" height="16" fill="#1a1230"/><rect y="200" width="400" height="40" fill="#0c0a20"/>`,
+  jagannath: () => SKY('#0f1d4d','#7a4a7f','#f0a050') + SUN(300,160,18) + SPIRE(170,80,130,205,'#150f2c') + `<g fill="none" stroke="#f5b64c" stroke-width="2"><circle cx="170" cy="58" r="11"/><path d="M170 47V69M159 58H181"/></g><rect x="90" y="170" width="60" height="38" fill="#150f2c"/><rect x="100" y="152" width="40" height="20" fill="#150f2c"/><rect x="200" y="182" width="90" height="26" fill="#150f2c"/><rect y="205" width="400" height="35" fill="#0a0820"/>`,
+  beach: () => SKY('#142456','#c25a46','#ffc062') + SUN(200,150,26) + `<rect y="150" width="400" height="90" fill="#1c2a5a"/><g fill="#ffe2a0" opacity=".6"><rect x="170" y="156" width="60" height="3"/><rect x="180" y="168" width="40" height="3"/><rect x="165" y="182" width="70" height="3"/></g><g class="wv" fill="none" stroke="#fff3d8" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M-20 190C40 175 90 205 150 190S260 175 330 192S420 185 440 190"/><path d="M-20 215C50 200 110 228 180 214S300 200 440 216"/></g><path d="M0 232C120 215 260 222 400 205V240H0Z" fill="#7b5a3a" opacity=".8"/>`,
+  lake: () => SKY('#101c4a','#a05a7a','#f4a255') + SUN(110,138,20) + `<rect y="138" width="400" height="102" fill="#22305f"/><g fill="#ffe2a0" opacity=".55"><rect x="80" y="146" width="60" height="3"/><rect x="88" y="158" width="44" height="3"/><rect x="76" y="172" width="70" height="3"/></g><g class="wv" fill="#07091a"><path d="M230 190Q270 206 320 188L310 181H240Z"/><circle cx="272" cy="160" r="4"/><path d="M268 165H276L277 181H267Z"/><path d="M274 166L318 140" stroke="#07091a" stroke-width="2"/></g><path d="M0 138C80 126 140 134 220 128S340 134 400 126V140H0Z" fill="#3a3a78" opacity=".7"/>`,
+  konark: () => SKY('#14215a','#d06a45','#ffc468') + SUN(80,160,20) + `<g fill="#1a1230"><rect x="170" y="190" width="200" height="30"/><rect x="190" y="160" width="160" height="31"/><rect x="206" y="134" width="128" height="27"/><rect x="222" y="112" width="96" height="23"/><rect x="238" y="94" width="64" height="19"/><rect x="254" y="82" width="32" height="13"/></g><g fill="none" stroke="#f5b64c" stroke-width="2.4"><circle cx="150" cy="196" r="28"/><path d="M150 168V224M122 196H178M130 176L170 216M170 176L130 216"/></g><circle cx="150" cy="196" r="5" fill="#f5b64c"/><rect y="220" width="400" height="20" fill="#0c0a20"/>`,
+  village: () => SKY('#18265a','#b9566a','#f7b05a') + SUN(300,150,18) + `<rect y="190" width="400" height="50" fill="#171229"/><rect x="60" y="150" width="90" height="48" fill="#8a3f2c"/><path d="M48 152L105 112L162 152Z" fill="#26191f"/><rect x="95" y="168" width="22" height="30" rx="3" fill="#150b14"/><g fill="#ffd27a"><circle cx="72" cy="165" r="3"/><circle cx="84" cy="165" r="3"/><circle cx="128" cy="165" r="3"/><circle cx="140" cy="165" r="3"/></g><rect x="190" y="164" width="70" height="34" fill="#b0652f"/><path d="M180 166L225 138L270 166Z" fill="#26191f"/><g fill="#e8e0c8"><rect x="198" y="172" width="14" height="14"/><rect x="236" y="172" width="14" height="14"/></g><g stroke="#07091a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M340 205C338 170 330 140 326 110"/><path d="M326 110Q300 104 284 120M326 110Q306 92 288 94M326 110Q336 90 356 84M326 110Q352 104 370 120"/></g>`
+};
+const ICONS = {
+  photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.5 3 4 3s3-1 4-3"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  group:'<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.4"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 14.5c2.9.1 5 2.2 5 5"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+
+/* ---------- build page from CONFIG ---------- */
+(function build(){
+  const C = CONFIG;
+  $('tKicker').textContent = C.intro.kicker;
+  const t = $('tTitle'); C.intro.title.forEach(l => t.appendChild(el('span', '', l)));
+  $('tFrom').textContent = C.intro.from; $('tTo').textContent = C.intro.to;
+  $('tDates').textContent = C.intro.dates; $('unlock').textContent = C.intro.button; $('tHint').textContent = C.intro.hint;
+
+  $('pTitle').textContent = C.pass.title; $('pSub').textContent = C.pass.subtitle;
+  const rows = $('rows');
+  C.pass.rows.forEach(([k,v]) => { const r = el('div','row'); r.append(el('dt','',k), el('dd','',v)); rows.appendChild(r); });
+  $('pStatus').textContent = '✓ ' + C.pass.status; $('pMrz').textContent = C.pass.mrz;
+
+  $('dSmall').textContent = C.destinationsHeading.small; $('dTitle').textContent = C.destinationsHeading.title;
+  const cards = $('cards');
+  C.destinations.forEach(d => {
+    const c = el('article','card reveal');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('class','art'); svg.setAttribute('viewBox','0 0 400 240'); svg.setAttribute('preserveAspectRatio','xMidYMid slice'); svg.setAttribute('aria-hidden','true');
+    svg.innerHTML = (ART[d.art] || ART.lingaraj)();         // trusted, hard-coded art only
+    const shade = el('div','shade'), day = el('div','day',d.day), txt = el('div','txt');
+    txt.append(el('div','num',d.no + ' —'), el('h3','',d.name), el('p','',d.note));
+    c.append(svg, shade, day, txt); cards.appendChild(c);
+  });
+
+  $('sSmall').textContent = C.secret.small; $('sTitle').textContent = C.secret.title; $('secretLabel').textContent = C.secret.button;
+  const big = $('bigLines'); C.secret.lines.forEach(l => big.appendChild(el('span','',l)));
+  const q = $('quote'); C.secret.quote.split('\n').forEach((l,i,a) => { q.appendChild(document.createTextNode('“' .slice(0, i===0?1:0) + l + (i===a.length-1?'”':''))); if(i<a.length-1) q.appendChild(document.createElement('br')); });
+
+  $('mSmall').textContent = C.vault.small; $('mTitle').textContent = C.vault.title;
+  const vault = $('vault');
+  C.vault.items.forEach(it => {
+    const ok = typeof it.link === 'string' && /^https:\/\//i.test(it.link.trim());
+    const n = el(ok ? 'a' : 'div', 'glass v-item reveal ' + (ok ? 'live' : 'empty'));
+    if (ok) { n.href = it.link.trim(); n.target = '_blank'; n.rel = 'noopener noreferrer'; }
+    const ico = el('div','v-ico'); ico.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[it.icon] || ICONS.star}</svg>`;
+    const body = el('div','v-body'); body.append(el('h3','',it.title), el('p','',it.desc));
+    n.append(ico, body, el('span','v-tag', ok ? C.vault.openLabel : C.vault.emptyLabel));
+    vault.appendChild(n);
+  });
+  $('fTitle').textContent = C.footer.title; $('fLine').textContent = C.footer.line;
+})();
+
+/* ---------- particles (intro) ---------- */
+(function particles(){
+  const cv = $('particles'), ctx = cv.getContext('2d'); let w, h, dots = [], raf, running = true;
+  function size(){ const r = devicePixelRatio || 1; w = cv.width = innerWidth * r; h = cv.height = innerHeight * r; cv.style.width = innerWidth+'px'; cv.style.height = innerHeight+'px';
+    dots = Array.from({length: Math.min(70, Math.round(innerWidth/7))}, () => ({x:Math.random()*w, y:Math.random()*h, r:(Math.random()*1.6+.4)*r, v:(Math.random()*.35+.1)*r, a:Math.random()*.6+.2, p:Math.random()*6})); }
+  function tick(){ if(!running) return; ctx.clearRect(0,0,w,h);
+    dots.forEach(d => { d.y -= d.v; d.p += .02; d.x += Math.sin(d.p)*.25; if(d.y < -5){ d.y = h+5; d.x = Math.random()*w; }
+      ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,6.283); ctx.fillStyle = `rgba(255,214,140,${d.a*(.6+.4*Math.sin(d.p*2))})`; ctx.shadowColor = '#f5b64c'; ctx.shadowBlur = 8; ctx.fill(); });
+    raf = requestAnimationFrame(tick); }
+  size(); addEventListener('resize', size);
+  if(!reduce) tick();
+  window.stopParticles = () => { running = false; cancelAnimationFrame(raf); };
+})();
+
+/* ---------- unlock ---------- */
+$('unlock').addEventListener('click', () => {
+  $('intro').classList.add('gone');
+  $('main').classList.add('show');
+  document.body.classList.remove('locked');
+  scrollTo(0,0);
+  setTimeout(() => { window.stopParticles && window.stopParticles(); }, 1000);
+  observe();
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch(e){}
+});
+
+/* ---------- scroll reveal ---------- */
+function observe(){
+  const els = document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){ els.forEach(e => e.classList.add('in')); return; }
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+  els.forEach(e => io.observe(e));
+}
+
+/* ---------- secret ---------- */
+$('openSecret').addEventListener('click', function(){
+  const box = $('secretBox'), open = box.classList.toggle('open');
+  this.setAttribute('aria-expanded', open);
+  if(open){ this.style.display = 'none'; setTimeout(() => box.scrollIntoView({behavior:'smooth', block:'center'}), 250); }
+});
+</script>
+</body>
+</html>
