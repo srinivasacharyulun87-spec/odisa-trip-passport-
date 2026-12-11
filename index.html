@@ -500,6 +500,8 @@ const travelDocuments = [
   let opener = null;
 
   function openBox(d, from) {
+  window.open(d.image, "_blank", "noopener,noreferrer");
+}
     cap.textContent = d.title + ' · ' + d.documentNo;
     img.alt = d.title + ' ' + d.documentNo;
     img.onerror = () => { cap.textContent = 'IMAGE NOT FOUND · CHECK THE LINK'; };
