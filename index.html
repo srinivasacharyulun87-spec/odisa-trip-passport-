@@ -187,6 +187,43 @@ footer b{display:block;font-family:var(--serif);font-size:15px;letter-spacing:.2
 .td-close{position:absolute;top:14px;right:14px;width:46px;height:46px;border-radius:50%;border:1px solid var(--glass-line);background:rgba(255,255,255,.07);color:var(--gold-soft);font-size:20px;line-height:1}
 body.td-lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.td-scan{display:none}.td-verified{opacity:1!important}}
+@media (prefers-reduced-motion:reduce){
+  .td-scan{display:none}
+  .td-verified{opacity:1!important}
+}
+
+/* PASSWORD GATE CSS START */
+ 
+/* ===== TRAVEL DOCUMENTS PASSWORD GATE (added) ===== */
+.td-gate:not(.td-open) ~ .td-list{display:none}
+.td-gate{padding:30px 22px 26px;text-align:center;position:relative;overflow:hidden}
+.td-gate::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 60% at 50% 0%,rgba(245,182,76,.14),transparent 65%)}
+.td-gate [hidden]{display:none!important}
+.td-gate-ico{width:34px;height:34px;color:var(--gold);margin-bottom:10px}
+.td-gate-title{font-family:var(--serif);font-weight:900;font-size:clamp(20px,6vw,26px);letter-spacing:.1em}
+.td-gate-sub{margin-top:6px;font-weight:600;font-size:14px;letter-spacing:.34em;color:var(--blue)}
+.td-gate form{margin-top:22px;max-width:340px;margin-left:auto;margin-right:auto}
+.td-field{position:relative}
+.td-field input{width:100%;min-height:52px;padding:0 54px 0 16px;border-radius:8px;border:1px solid var(--glass-line);background:rgba(5,10,26,.6);color:var(--ink);
+  font-family:var(--sans);font-weight:600;font-size:18px;letter-spacing:.22em;text-align:center;outline:none;transition:border-color .25s,box-shadow .25s}
+.td-field input::placeholder{color:rgba(169,180,208,.55);letter-spacing:.2em;font-size:15px}
+.td-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,182,76,.18)}
+.td-eye{position:absolute;right:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;color:var(--gold-soft);border-radius:8px}
+.td-eye svg{width:22px;height:22px}
+.td-eye .slash{display:none}
+.td-eye.on .slash{display:block}
+.td-eye:focus-visible,.td-unlock:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.td-msg{min-height:22px;margin-top:10px;font-weight:700;font-size:15px;letter-spacing:.28em;color:#ff8f8f}
+.td-unlock{width:100%;min-height:52px;margin-top:4px;font-weight:700;font-size:16px;letter-spacing:.28em;color:#1a0f02;border-radius:4px;
+  background:linear-gradient(135deg,#ffe2a8,#f5b64c 55%,#e8841f);box-shadow:0 0 0 1px rgba(255,226,168,.6),0 10px 30px rgba(245,182,76,.3);transition:transform .2s}
+.td-unlock:active{transform:scale(.98)}
+.td-gate.td-shake{animation:tdGateShake .45s}
+@keyframes tdGateShake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.td-gate.td-open{padding:12px 16px;margin-bottom:18px}
+.td-gate.td-open::before{display:none}
+.td-granted{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;letter-spacing:.3em;color:#8ff0bd}
+@media (prefers-reduced-motion:reduce){.td-gate.td-shake{animation:none}}
+/* PASSWORD GATE CSS END */
 </style>
 </head>
 
