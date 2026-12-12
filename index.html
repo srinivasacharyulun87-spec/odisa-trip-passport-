@@ -555,23 +555,24 @@ const travelDocuments = [
   box.append(closeBtn, img, cap); document.body.appendChild(box);
   let opener = null;
 
- function openBox(d, from) {
-  if (!d.image) return;
-
-  const fileId = d.image.match(/\/d\/([^/]+)/)?.[1];
-
-  if (fileId) {
-    window.open(
-      `https://drive.google.com/uc?export=view&id=${fileId}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    /* Google Drive "view" link ni direct image link ga marchadam */
+  function driveImg(url) {
+    const m = url.match(/\/d\/([^/?#]+)/) || url.match(/[?&]id=([^&#]+)/);
+    return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w2000' : url;
   }
-}
+
+  function openBox(d, from) {
+    const url = d.image.trim();
     cap.textContent = d.title + ' · ' + d.documentNo;
     img.alt = d.title + ' ' + d.documentNo;
-    img.onerror = () => { cap.textContent = 'IMAGE NOT FOUND · CHECK THE LINK'; };
-    img.src = d.image.trim();
+    img.onerror = () => {            /* image load avvakapote Drive lo open cheyadaniki link */
+      cap.textContent = '';
+      const a = make('a', '', 'IMAGE COULD NOT LOAD · TAP TO OPEN IN DRIVE');
+      a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      a.style.textDecoration = 'underline';
+      cap.appendChild(a);
+    };
+    img.src = driveImg(url);
     opener = from;
     box.classList.add('show'); document.body.classList.add('td-lock'); closeBtn.focus();
   }
