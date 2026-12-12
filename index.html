@@ -620,5 +620,54 @@ const travelDocuments = [
   });
 })();
 </script>
+  <script>
+/* ==========================================================================
+   ★ TRAVEL DOCUMENTS PASSWORD — CHANGE THE PASSWORD ON THE NEXT LINE ★
+   ========================================================================== */
+const TRAVEL_DOCUMENT_PASSWORD = "ODISHA2027";
+/* ============================== END OF EDIT AREA ============================== */
+
+(function () {
+  const gate = document.getElementById('tdGate');
+  if (!gate) return;
+  const formWrap = document.getElementById('tdGateForm'),
+        form     = document.getElementById('tdGateFormEl'),
+        input    = document.getElementById('tdPass'),
+        eye      = document.getElementById('tdEye'),
+        msg      = document.getElementById('tdMsg'),
+        granted  = document.getElementById('tdGranted');
+
+  /* show / hide password */
+  eye.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    eye.classList.toggle('on', show);
+    eye.setAttribute('aria-pressed', show);
+    eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    input.focus();
+  });
+
+  input.addEventListener('input', () => { msg.textContent = ''; });
+  gate.addEventListener('animationend', e => { if (e.animationName === 'tdGateShake') gate.classList.remove('td-shake'); });
+
+  /* Enter key or button both submit the form */
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (input.value.trim() === TRAVEL_DOCUMENT_PASSWORD) {
+      input.value = ''; input.type = 'password'; msg.textContent = '';
+      formWrap.hidden = true;
+      granted.hidden = false;
+      gate.classList.add('td-open');          /* reveals the existing ticket list */
+      if (navigator.vibrate) try { navigator.vibrate(30); } catch (err) {}
+    } else {
+      msg.textContent = '✕ ACCESS DENIED';
+      input.value = '';
+      gate.classList.remove('td-shake'); void gate.offsetWidth; gate.classList.add('td-shake');
+      if (navigator.vibrate) try { navigator.vibrate([40, 40, 40]); } catch (err) {}
+      input.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>
